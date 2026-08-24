@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>バスケ スコアブック</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{
+      --bg:#f3f4f6; --card:#ffffff; --line:#d1d5db; --text:#111827; --muted:#6b7280;
+      --accent:#111827; --danger:#dc2626; --ok:#059669; --soft:#eef2ff; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:var(--bg);color:var(--text)}
+    button,input{font:inherit}
+    .app{max-width:1500px;margin:auto;padding:12px}
+    .topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+    h1{font-size:21px;margin:0}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
+    .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .btn.danger{color:var(--danger)}
+    .gameinfo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+    .field label{font-size:11px;color:var(--muted);display:block;margin:0 0 3px}
+    .field input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px}
+    .quarterbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+    .quarterbar strong{margin-right:3px}
+    .qbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+    .qbtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-bottom:10px}
+    .scorecard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+    .teamname{width:100%;border:none;border-bottom:1px solid var(--line);font-size:18px;font-weight:900;padding:5px 2px;background:transparent}
+    .bigscore{font-size:48px;font-weight:950;line-height:1;text-align:center;margin:8px 0}
+    .quarters{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:12px}
+    .qscore{border:1px solid var(--line);border-radius:8px;padding:5px 2px}
+    .qscore b{display:block;font-size:17px}
+    .centerbox{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;padding:0 2px}
+    .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .team-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+    .team-header{padding:10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+    .team-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .statbox{border:1px solid var(--line);border-radius:10px;padding:8px}
+    .statbox .label{font-size:12px;color:var(--muted);font-weight:700}
+    .statline{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px}
+    .mini{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:900;cursor:pointer}
+    .count{min-width:38px;text-align:center;font-size:20px;font-weight:900}
+    .foul-dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+    .foul-dot{width:28px;height:28px;border-radius:50%;border:1px solid #9ca3af;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:900}
+    .foul-dot.on{background:#111827;color:#fff;border-color:#111827}
+    .tablewrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:650px}
+    th,td{border-bottom:1px solid #e5e7eb;padding:5px 4px;text-align:center;font-size:12px}
+    th{background:#f9fafb;position:sticky;top:0;z-index:1}
+    td.name{text-align:left}
+    td input{width:100%;border:1px solid transparent;background:transparent;border-radius:6px;padding:6px}
+    td input:focus{border-color:#9ca3af;background:#fff;outline:none}
+    .noinput{width:48px!important;text-align:center}
+    .playername{min-width:120px}
+    .scorebuttons{display:flex;gap:3px;justify-content:center}
+    .scorebtn{border:0;border-radius:7px;background:#e5e7eb;min-width:34px;height:32px;font-weight:900;cursor:pointer}
+    .scorebtn.three{background:#ddd6fe}
+    .statctrl{display:inline-flex;align-items:center;gap:3px}
+    .statctrl button{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:7px;font-weight:900;cursor:pointer;padding:0}
+    .statctrl span{min-width:22px;font-weight:900}
+    tr.fouledout{background:#fee2e2}
+    tr.fouledout .pf-count{color:var(--danger)}
+    .footer{font-size:11px;color:var(--muted);padding:12px 4px 24px;text-align:center}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+    .toast.show{opacity:1}
+    @media(max-width:900px){
+      .gameinfo{grid-template-columns:1fr 1fr}
+      .teams{grid-template-columns:1fr}
+      .scoreboard{grid-template-columns:1fr 26px 1fr}
+      .bigscore{font-size:38px}
+    }
+    @media(max-width:520px){
+      .app{padding:7px}
+      h1{font-size:18px}
+      .gameinfo{grid-template-columns:1fr 1fr}
+      .scorecard{padding:7px}
+      .teamname{font-size:15px}
+      .bigscore{font-size:34px}
+      .quarters{gap:2px;font-size:10px}
+      .qscore b{font-size:14px}
+      .btn{padding:8px 10px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>🏀 バスケ スコアブック</h1>
+    <div class="actions">
+      <button class="btn" id="saveBtn">保存</button>
+      <button class="btn" id="resetStatsBtn">試合記録をリセット</button>
+      <button class="btn danger" id="clearBtn">全消去</button>
+    </div>
+  </div>
+
+  <div class="gameinfo">
+    <div class="field"><label>大会名</label><input id="tournament" placeholder="大会名"></div>
+    <div class="field"><label>日付</label><input id="date" type="date"></div>
+    <div class="field"><label>場所</label><input id="place" placeholder="体育館名など"></div>
+    <div class="field"><label>メモ</label><input id="memo" placeholder="対戦・審判など"></div>
+  </div>
+
+  <div class="quarterbar">
+    <strong>現在のクォーター：</strong>
+    <button class="qbtn active" data-q="1">1P</button>
+    <button class="qbtn" data-q="2">2P</button>
+    <button class="qbtn" data-q="3">3P</button>
+    <button class="qbtn" data-q="4">4P</button>
+    <span style="font-size:12px;color:#6b7280">※選手の +1/+2/+3 は選択中のPに加算</span>
+  </div>
+
+  <div class="scoreboard">
+    <div class="scorecard">
+      <input class="teamname" id="teamAName" value="チームA">
+      <div class="bigscore" id="teamATotal">0</div>
+      <div class="quarters" id="teamAQuarterScores"></div>
+    </div>
+    <div class="centerbox">–</div>
+    <div class="scorecard">
+      <input class="teamname" id="teamBName" value="チームB">
+      <div class="bigscore" id="teamBTotal">0</div>
+      <div class="quarters" id="teamBQuarterScores"></div>
+    </div>
+  </div>
+
+  <div class="teams">
+    <section class="team-panel" id="teamA"></section>
+    <section class="team-panel" id="teamB"></section>
+  </div>
+
+  <div class="footer">入力内容はこの端末のブラウザに自動保存されます。GitHub Pages公開後も同じ端末なら保持されます。</div>
+</div>
+<div class="toast" id="toast">保存しました</div>
+
+<script>
+const PLAYER_COUNT = 18;
+const STORAGE_KEY = "basket-scorebook-v1";
+let currentQ = 1;
+
+function emptyPlayer(i){
+  return { no: "", name: "", points:0, fouls:0, reb:0, tov:0 };
+}
+function freshState(){
+  return {
+    info:{tournament:"",date:"",place:"",memo:""},
+    teams:{
+      A:{name:"チームA", quarter:[0,0,0,0], teamFouls:[0,0,0,0], timeouts:0, players:Array.from({length:PLAYER_COUNT},(_,i)=>emptyPlayer(i))},
+      B:{name:"チームB", quarter:[0,0,0,0], teamFouls:[0,0,0,0], timeouts:0, players:Array.from({length:PLAYER_COUNT},(_,i)=>emptyPlayer(i))}
+    }
+  };
+}
+let state = freshState();
+
+function normalizeLoaded(s){
+  const f = freshState();
+  if(!s || !s.teams) return f;
+  ["A","B"].forEach(t=>{
+    s.teams[t] = Object.assign(f.teams[t], s.teams[t]||{});
+    s.teams[t].quarter = Array.isArray(s.teams[t].quarter) ? s.teams[t].quarter.slice(0,4) : [0,0,0,0];
+    while(s.teams[t].quarter.length<4) s.teams[t].quarter.push(0);
+    s.teams[t].teamFouls = Array.isArray(s.teams[t].teamFouls) ? s.teams[t].teamFouls.slice(0,4) : [0,0,0,0];
+    while(s.teams[t].teamFouls.length<4) s.teams[t].teamFouls.push(0);
+    const ps = Array.isArray(s.teams[t].players) ? s.teams[t].players : [];
+    s.teams[t].players = Array.from({length:PLAYER_COUNT},(_,i)=>Object.assign(emptyPlayer(i), ps[i]||{}));
+  });
+  s.info = Object.assign(f.info, s.info||{});
+  return s;
+}
+
+function load(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw) state=normalizeLoaded(JSON.parse(raw));
+  }catch(e){}
+}
+function save(show=false){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if(show) toast("保存しました");
+}
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),1200);
+}
+
+function teamTotal(t){ return state.teams[t].quarter.reduce((a,b)=>a+b,0); }
+
+function renderQuarterScores(t){
+  const holder=document.getElementById(`team${t}QuarterScores`);
+  holder.innerHTML = state.teams[t].quarter.map((v,i)=>`<div class="qscore"><span>${i+1}P</span><b>${v}</b></div>`).join("")
+    + `<div class="qscore"><span>合計</span><b>${teamTotal(t)}</b></div>`;
+  document.getElementById(`team${t}Total`).textContent = teamTotal(t);
+}
+
+function makeStatCtrl(label, value, minusAction, plusAction, cls=""){
+  return `<div class="statctrl ${cls}"><button data-act="${minusAction}">−</button><span>${value}</span><button data-act="${plusAction}">＋</button></div>`;
+}
+
+function renderTeam(t){
+  const T=state.teams[t];
+  const section=document.getElementById(`team${t}`);
+  const tf=T.teamFouls[currentQ-1];
+  const dots=Array.from({length:5},(_,i)=>`<div class="foul-dot ${i<tf?'on':''}">${i+1}</div>`).join("");
+  section.innerHTML=`
+    <div class="team-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <strong>${escapeHtml(T.name)}</strong>
+        <span style="font-size:12px;color:#6b7280">${currentQ}P入力中</span>
+      </div>
+      <div class="team-tools">
+        <div class="statbox">
+          <div class="label">チームファール ${currentQ}P</div>
+          <div class="statline">
+            <button class="mini" data-team="${t}" data-act="teamFoulMinus">−</button>
+            <span class="count">${tf}</span>
+            <button class="mini" data-team="${t}" data-act="teamFoulPlus">＋</button>
+          </div>
+          <div class="foul-dots">${dots}</div>
+        </div>
+        <div class="statbox">
+          <div class="label">タイムアウト</div>
+          <div class="statline">
+            <button class="mini" data-team="${t}" data-act="timeoutMinus">−</button>
+            <span class="count">${T.timeouts}</span>
+            <button class="mini" data-team="${t}" data-act="timeoutPlus">＋</button>
+          </div>
+          <div style="font-size:11px;color:#6b7280;margin-top:7px">必要な回数だけタップ</div>
+        </div>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>No.</th><th style="text-align:left">選手名</th><th>得点</th><th>追加</th><th>PF</th><th>REB</th><th>TO</th>
+        </tr></thead>
+        <tbody>
+          ${T.players.map((p,i)=>`
+            <tr class="${p.fouls>=5?'fouledout':''}">
+              <td>${i+1}</td>
+              <td><input class="noinput" data-team="${t}" data-i="${i}" data-field="no" value="${escapeAttr(p.no)}" placeholder="--"></td>
+              <td class="name"><input class="playername" data-team="${t}" data-i="${i}" data-field="name" value="${escapeAttr(p.name)}" placeholder="選手名"></td>
+              <td><b>${p.points}</b></td>
+              <td><div class="scorebuttons">
+                <button class="scorebtn" data-team="${t}" data-i="${i}" data-score="1">+1</button>
+                <button class="scorebtn" data-team="${t}" data-i="${i}" data-score="2">+2</button>
+                <button class="scorebtn three" data-team="${t}" data-i="${i}" data-score="3">+3</button>
+                <button class="scorebtn" data-team="${t}" data-i="${i}" data-score="-1">−</button>
+              </div></td>
+              <td>${makeStatCtrl("",p.fouls,`pfMinus:${i}`,`pfPlus:${i}`,"pf-count")}</td>
+              <td>${makeStatCtrl("",p.reb,`rebMinus:${i}`,`rebPlus:${i}`)}</td>
+              <td>${makeStatCtrl("",p.tov,`toMinus:${i}`,`toPlus:${i}`)}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function render(){
+  document.getElementById("tournament").value=state.info.tournament;
+  document.getElementById("date").value=state.info.date;
+  document.getElementById("place").value=state.info.place;
+  document.getElementById("memo").value=state.info.memo;
+  document.getElementById("teamAName").value=state.teams.A.name;
+  document.getElementById("teamBName").value=state.teams.B.name;
+  document.querySelectorAll(".qbtn").forEach(b=>b.classList.toggle("active",Number(b.dataset.q)===currentQ));
+  renderQuarterScores("A"); renderQuarterScores("B");
+  renderTeam("A"); renderTeam("B");
+}
+
+function escapeHtml(s){ return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m])); }
+function escapeAttr(s){ return escapeHtml(s); }
+
+document.addEventListener("click",e=>{
+  const q=e.target.closest(".qbtn");
+  if(q){ currentQ=Number(q.dataset.q); render(); return; }
+
+  const score=e.target.closest("[data-score]");
+  if(score){
+    const t=score.dataset.team, i=Number(score.dataset.i), val=Number(score.dataset.score), p=state.teams[t].players[i];
+    if(val>0){
+      p.points+=val; state.teams[t].quarter[currentQ-1]+=val;
+    }else if(p.points>0 && state.teams[t].quarter[currentQ-1]>0){
+      p.points-=1; state.teams[t].quarter[currentQ-1]-=1;
+    }
+    save(); render(); return;
+  }
+
+  const btn=e.target.closest("[data-act]");
+  if(!btn) return;
+  const t=btn.dataset.team || btn.closest(".team-panel")?.id.replace("team","");
+  const act=btn.dataset.act;
+  if(act==="teamFoulPlus") state.teams[t].teamFouls[currentQ-1]++;
+  else if(act==="teamFoulMinus") state.teams[t].teamFouls[currentQ-1]=Math.max(0,state.teams[t].teamFouls[currentQ-1]-1);
+  else if(act==="timeoutPlus") state.teams[t].timeouts++;
+  else if(act==="timeoutMinus") state.teams[t].timeouts=Math.max(0,state.teams[t].timeouts-1);
+  else if(act.includes(":")){
+    const [kind,idxs]=act.split(":"); const i=Number(idxs),p=state.teams[t].players[i];
+    if(kind==="pfPlus") p.fouls++;
+    if(kind==="pfMinus") p.fouls=Math.max(0,p.fouls-1);
+    if(kind==="rebPlus") p.reb++;
+    if(kind==="rebMinus") p.reb=Math.max(0,p.reb-1);
+    if(kind==="toPlus") p.tov++;
+    if(kind==="toMinus") p.tov=Math.max(0,p.tov-1);
+  }
+  save(); render();
+});
+
+document.addEventListener("input",e=>{
+  if(["tournament","date","place","memo"].includes(e.target.id)){
+    state.info[e.target.id]=e.target.value; save(); return;
+  }
+  if(e.target.id==="teamAName"){state.teams.A.name=e.target.value; save(); return;}
+  if(e.target.id==="teamBName"){state.teams.B.name=e.target.value; save(); return;}
+  if(e.target.dataset.field){
+    const t=e.target.dataset.team, i=Number(e.target.dataset.i);
+    state.teams[t].players[i][e.target.dataset.field]=e.target.value; save();
+  }
+});
+
+document.getElementById("saveBtn").onclick=()=>save(true);
+document.getElementById("resetStatsBtn").onclick=()=>{
+  if(!confirm("選手名・背番号・試合情報は残して、得点・PF・REB・TO・チームファール・タイムアウトだけリセットしますか？")) return;
+  ["A","B"].forEach(t=>{
+    const T=state.teams[t];
+    T.quarter=[0,0,0,0]; T.teamFouls=[0,0,0,0]; T.timeouts=0;
+    T.players.forEach(p=>{p.points=0;p.fouls=0;p.reb=0;p.tov=0;});
+  });
+  currentQ=1; save(); render(); toast("試合記録をリセットしました");
+};
+document.getElementById("clearBtn").onclick=()=>{
+  if(!confirm("チーム名・選手名を含め、すべて消去しますか？")) return;
+  state=freshState(); currentQ=1; save(); render(); toast("全消去しました");
+};
+
+load();
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
