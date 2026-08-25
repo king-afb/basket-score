@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#111827" />
   <title>バスケ スコアブック</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <style>
+<style>
     :root{
       --bg:#f3f4f6; --card:#ffffff; --line:#d1d5db; --text:#111827; --muted:#6b7280;
       --accent:#111827; --danger:#dc2626; --ok:#059669; --soft:#eef2ff; --warn:#f59e0b;
@@ -14,19 +13,19 @@
     *{box-sizing:border-box}
     body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:var(--bg);color:var(--text)}
     button,input{font:inherit}
-    .app{max-width:1500px;margin:auto;padding:12px}
+    .app{max-width:1500px;margin:auto;padding:10px}
     .topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
     h1{font-size:21px;margin:0}
     .actions{display:flex;gap:6px;flex-wrap:wrap}
-    .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
+    .btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;font-weight:800;cursor:pointer;min-height:44px}
     .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
     .btn.danger{color:var(--danger)}
     .gameinfo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
     .field label{font-size:11px;color:var(--muted);display:block;margin:0 0 3px}
     .field input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px}
-    .quarterbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+    .quarterbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.04)}
     .quarterbar strong{margin-right:3px}
-    .qbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer}
+    .qbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer;min-width:58px;min-height:44px}
     .qbtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
     .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-bottom:10px}
     .scorecard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
@@ -43,7 +42,7 @@
     .statbox{border:1px solid var(--line);border-radius:10px;padding:8px}
     .statbox .label{font-size:12px;color:var(--muted);font-weight:700}
     .statline{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px}
-    .mini{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:900;cursor:pointer}
+    .mini{width:44px;height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:900;cursor:pointer;font-size:20px}
     .count{min-width:38px;text-align:center;font-size:20px;font-weight:900}
     .foul-dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
     .foul-dot{width:28px;height:28px;border-radius:50%;border:1px solid #9ca3af;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:900}
@@ -58,11 +57,11 @@
     .noinput{width:48px!important;text-align:center}
     .playername{min-width:120px}
     .scorebuttons{display:flex;gap:3px;justify-content:center}
-    .scorebtn{border:0;border-radius:7px;background:#e5e7eb;min-width:34px;height:32px;font-weight:900;cursor:pointer}
+    .scorebtn{border:0;border-radius:10px;background:#e5e7eb;min-width:46px;height:42px;font-weight:900;cursor:pointer;font-size:15px}
     .scorebtn.three{background:#ddd6fe}
     .statctrl{display:inline-flex;align-items:center;gap:3px}
-    .statctrl button{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:7px;font-weight:900;cursor:pointer;padding:0}
-    .statctrl span{min-width:22px;font-weight:900}
+    .statctrl button{width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:9px;font-weight:900;cursor:pointer;padding:0;font-size:18px}
+    .statctrl span{min-width:28px;font-weight:900;font-size:16px}
     tr.fouledout{background:#fee2e2}
     tr.fouledout .pf-count{color:var(--danger)}
     .footer{font-size:11px;color:var(--muted);padding:12px 4px 24px;text-align:center}
@@ -75,15 +74,37 @@
       .bigscore{font-size:38px}
     }
     @media(max-width:520px){
-      .app{padding:7px}
-      h1{font-size:18px}
-      .gameinfo{grid-template-columns:1fr 1fr}
+      .app{padding:6px}
+      h1{font-size:20px}
+      .topbar{align-items:stretch}
+      .actions{display:grid;grid-template-columns:1fr 1.3fr 1.6fr 1fr;width:100%}
+      .btn{padding:10px 8px;font-size:14px}
+      .gameinfo{grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+      .field input{padding:10px 8px;font-size:16px}
+      .quarterbar{display:grid;grid-template-columns:auto repeat(2,1fr);gap:6px;padding:8px}
+      .quarterbar strong{grid-column:1/-1;font-size:14px}
+      .quarterbar span{grid-column:1/-1}
+      .qbtn{width:100%}
+      .scoreboard{grid-template-columns:1fr 18px 1fr;gap:4px}
       .scorecard{padding:7px}
-      .teamname{font-size:15px}
-      .bigscore{font-size:34px}
+      .teamname{font-size:16px}
+      .bigscore{font-size:42px;margin:10px 0}
       .quarters{gap:2px;font-size:10px}
-      .qscore b{font-size:14px}
-      .btn{padding:8px 10px}
+      .qscore{padding:4px 1px}
+      .qscore b{font-size:15px}
+      .centerbox{font-size:22px}
+      .team-header{padding:8px}
+      .team-tools{grid-template-columns:1fr 1fr;gap:6px}
+      .statbox{padding:7px}
+      .statbox .label{font-size:11px}
+      .foul-dot{width:30px;height:30px}
+      table{min-width:760px}
+      th,td{font-size:12px;padding:5px 3px}
+      .playername{min-width:145px}
+      .scorebuttons{gap:4px}
+      .scorebtn{min-width:48px;height:44px}
+      .statctrl button{width:38px;height:38px}
+      .team-panel{border-radius:14px}
     }
   </style>
 </head>
@@ -93,6 +114,7 @@
     <h1>🏀 バスケ スコアブック</h1>
     <div class="actions">
       <button class="btn" id="saveBtn">保存</button>
+      <button class="btn primary" id="printBtn">A4印刷ページ</button>
       <button class="btn" id="resetStatsBtn">試合記録をリセット</button>
       <button class="btn danger" id="clearBtn">全消去</button>
     </div>
@@ -133,12 +155,12 @@
     <section class="team-panel" id="teamB"></section>
   </div>
 
-  <div class="footer">入力内容はこの端末のブラウザに自動保存されます。GitHub Pages公開後も同じ端末なら保持されます。</div>
+  <div class="footer">入力内容はこの端末に自動保存されます。各チーム15名まで登録でき、「A4印刷ページ」から一覧を印刷できます。</div>
 </div>
 <div class="toast" id="toast">保存しました</div>
 
 <script>
-const PLAYER_COUNT = 18;
+const PLAYER_COUNT = 15;
 const STORAGE_KEY = "basket-scorebook-v1";
 let currentQ = 1;
 
@@ -322,7 +344,116 @@ document.addEventListener("input",e=>{
   }
 });
 
+
+function makePrintPage(){
+  save();
+  const A = state.teams.A, B = state.teams.B;
+  const esc = (s)=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+  const qRows = (T)=>T.quarter.map((v,i)=>`<td>${i+1}P<br><b>${v}</b></td>`).join("") + `<td>合計<br><b>${T.quarter.reduce((a,b)=>a+b,0)}</b></td>`;
+  const foulRows = (T)=>T.teamFouls.map((v,i)=>`<td>${i+1}P<br><b>${v}</b></td>`).join("");
+  const playerRows = (T)=>T.players.map((p,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td>${esc(p.no)}</td>
+      <td class="name">${esc(p.name)}</td>
+      <td>${p.points}</td>
+      <td>${p.fouls}</td>
+      <td>${p.reb}</td>
+      <td>${p.tov}</td>
+    </tr>`).join("");
+
+  const w = window.open("", "_blank");
+  if(!w){ alert("印刷ページを開けませんでした。Safariのポップアップ設定を確認してください。"); return; }
+  w.document.write(`<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>バスケ スコア一覧</title>
+<style>
+  @page{size:A4 portrait;margin:9mm}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#111;margin:0;background:#fff}
+  .page{width:100%;max-width:190mm;margin:0 auto}
+  h1{font-size:18px;margin:0 0 6px;text-align:center}
+  .meta{display:grid;grid-template-columns:1.4fr .8fr 1.2fr;gap:4px;margin-bottom:6px}
+  .meta div{border:1px solid #555;padding:5px 7px;font-size:10px;min-height:28px}
+  .meta b{display:block;font-size:8px;color:#555;margin-bottom:2px}
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+  .team-summary{border:1.5px solid #222;padding:6px}
+  .team-title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px}
+  .team-title h2{font-size:15px;margin:0}
+  .total{font-size:24px;font-weight:900}
+  .mini-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:3px}
+  .mini-table td{border:1px solid #777;text-align:center;font-size:9px;padding:3px 1px}
+  .mini-table b{font-size:12px}
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .team-block h3{font-size:13px;margin:0 0 3px}
+  table.players{width:100%;border-collapse:collapse;table-layout:fixed}
+  .players th,.players td{border:1px solid #777;padding:2px 3px;font-size:8.5px;text-align:center;height:18px}
+  .players th{background:#eee}
+  .players .name{text-align:left;width:34%}
+  .players th:nth-child(1){width:7%}
+  .players th:nth-child(2){width:10%}
+  .players th:nth-child(4),.players th:nth-child(5),.players th:nth-child(6),.players th:nth-child(7){width:12%}
+  .notes{margin-top:6px;border:1px solid #777;padding:5px;font-size:9px;min-height:27px}
+  .toolbar{display:flex;gap:8px;justify-content:center;margin:10px 0}
+  .toolbar button{font-size:15px;font-weight:800;padding:10px 18px;border:1px solid #999;border-radius:10px;background:#fff}
+  @media print{
+    .toolbar{display:none}
+    body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="toolbar">
+    <button onclick="window.print()">印刷する</button>
+    <button onclick="window.close()">閉じる</button>
+  </div>
+  <h1>バスケットボール スコア一覧</h1>
+  <div class="meta">
+    <div><b>大会名</b>${esc(state.info.tournament)}</div>
+    <div><b>日付</b>${esc(state.info.date)}</div>
+    <div><b>場所</b>${esc(state.info.place)}</div>
+  </div>
+  <div class="scores">
+    <section class="team-summary">
+      <div class="team-title"><h2>${esc(A.name)}</h2><div class="total">${A.quarter.reduce((a,b)=>a+b,0)}</div></div>
+      <table class="mini-table"><tr>${qRows(A)}</tr></table>
+      <table class="mini-table"><tr><td>チームF</td>${foulRows(A)}<td>タイムアウト<br><b>${A.timeouts}</b></td></tr></table>
+    </section>
+    <section class="team-summary">
+      <div class="team-title"><h2>${esc(B.name)}</h2><div class="total">${B.quarter.reduce((a,b)=>a+b,0)}</div></div>
+      <table class="mini-table"><tr>${qRows(B)}</tr></table>
+      <table class="mini-table"><tr><td>チームF</td>${foulRows(B)}<td>タイムアウト<br><b>${B.timeouts}</b></td></tr></table>
+    </section>
+  </div>
+  <div class="teams">
+    <section class="team-block">
+      <h3>${esc(A.name)} 選手記録</h3>
+      <table class="players">
+        <thead><tr><th>#</th><th>No.</th><th>選手名</th><th>得点</th><th>PF</th><th>REB</th><th>TO</th></tr></thead>
+        <tbody>${playerRows(A)}</tbody>
+      </table>
+    </section>
+    <section class="team-block">
+      <h3>${esc(B.name)} 選手記録</h3>
+      <table class="players">
+        <thead><tr><th>#</th><th>No.</th><th>選手名</th><th>得点</th><th>PF</th><th>REB</th><th>TO</th></tr></thead>
+        <tbody>${playerRows(B)}</tbody>
+      </table>
+    </section>
+  </div>
+  <div class="notes"><b>メモ：</b> ${esc(state.info.memo)}</div>
+</div>
+</body>
+</html>`);
+  w.document.close();
+}
+
 document.getElementById("saveBtn").onclick=()=>save(true);
+document.getElementById("printBtn").onclick=makePrintPage;
 document.getElementById("resetStatsBtn").onclick=()=>{
   if(!confirm("選手名・背番号・試合情報は残して、得点・PF・REB・TO・チームファール・タイムアウトだけリセットしますか？")) return;
   ["A","B"].forEach(t=>{
@@ -340,9 +471,6 @@ document.getElementById("clearBtn").onclick=()=>{
 load();
 render();
 
-if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-}
 </script>
 </body>
 </html>
